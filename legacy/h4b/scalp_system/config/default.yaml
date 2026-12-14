@@ -1,0 +1,80 @@
+# All tunables live here. Nothing below is tuned on results; values were declared before testing.
+instrument:
+  symbol: XAUUSD
+  broker_symbol: GOLD          # XM / MT5 name
+  point: 0.01
+  contract_size: 100           # oz per 1.00 lot
+  min_lot: 0.01
+  lot_step: 0.01
+  server_tz: Europe/Athens     # broker server time (EET/EEST, switches with EU DST)
+
+data:
+  raw_dir: scalp_system/data/store/raw        # M5 / M15 / H1 csv.gz, git-ignored; fill it with:  python -m scalp_system.data.download_data gold
+  store_dir: scalp_system/data/store
+  db_url: sqlite:///scalp_system/data/store/scalp.db   # PostgreSQL: postgresql+psycopg2://user:pw@host/db
+  entry_tf: M5
+  htf_tf: H1
+  intrabar_tf: M1                              # used to resolve "SL and TP in the same candle" (2021-03 onwards)
+
+sessions:                                       # defined in local exchange time, DST-safe
+  asian:    {tz: Europe/London,    start: "00:00", end: "08:00"}
+  london:   {tz: Europe/London,    start: "08:00", end: "16:30"}
+  new_york: {tz: America/New_York, start: "09:30", end: "16:00"}
+trade_windows: [london, new_york]               # entries allowed only inside these
+
+costs:
+  spread_mode: bar              # bar = the broker's recorded per-candle spread (zeros forward-filled); floor = Phase-1 behaviour
+  spread_floor: 0.25            # only used when spread_mode: floor (Phase-1 comparison)
+  slippage_entry: 0.10          # $/oz adverse on market entries
+  slippage_sl: 0.10             # $/oz adverse on stop-loss exits
+  commission_per_lot_round_turn: 0.0   # PENDING: set from your account type / statement (0 = spread-only account)
+  swap_per_lot_night: 0.0       # not modelled - positions are forced flat before the daily rollover
+
+rollover:
+  server_time: "00:00"
+  flatten_buffer_minutes: 5     # force-flat at the close of the candle ending 5 min before the break
+  block_entries_minutes: 30     # no new entries in the last 30 min before the break
+  break_gap_minutes: 55         # candle gaps >= this (daily break, weekend) are treated as a break too
+
+strategy:
+  name: liquidity_sweep
+  atr_period: 14
+  swing_k: 2                    # fractal width for the market-structure reference (confirmed after k bars)
+  rolling_liquidity_bars: 24    # "recent range" liquidity = highest high / lowest low of the previous N bars
+  levels: [pdh_pdl, asian, rolling]
+  mss_window: 12                # bars after the sweep in which a break of structure must occur
+  entry_model: market           # market | fvg_limit
+  fvg_min_atr: 0.1
+  fvg_expiry_bars: 6
+  sl_buffer_atr: 0.2            # beyond the sweep extreme
+  min_sl_atr: 0.5               # skip if the structural stop is tighter than this
+  max_sl_atr: 3.0               # skip if the structural stop is wider than this (no clipping: structure decides)
+  htf_bias: H1                  # none | H1 : trade only with EMA50/EMA200 trend of the last CLOSED H1 bar
+  vol_ma: 20
+  vol_spike: 1.5
+
+trade_mgmt:
+  time_stop_bars: 12            # close if +1R not reached within N entry-TF candles
+  max_hold_bars: 96
+  trail_atr: 1.5                # mode D trailing distance after TP1
+  modes:
+    A: {targets: [[2.0, 1.0]]}
+    B: {targets: [[3.0, 1.0]]}
+    C: {targets: [[4.0, 1.0]]}
+    D: {targets: [[2.0, 0.5], [3.0, 0.25], [4.0, 0.25]], breakeven_after_tp1: true, trail_after_tp1: true}
+    MID: {targets: [], mid_band: true}      # exit at the strategy's own price target (Bollinger middle band)
+
+risk:
+  risk_pct: 1.0
+  initial_equity: 10000
+  compound: true
+  max_open_positions: 1
+
+backtest:
+  start: "2014-01-01"
+  end: "2024-12-31 23:59"      # development period ends here; see lockbox_start
+  lockbox_start: "2025-01-01"   # 2025-01 -> 2026-11 is LOCKED: loaders never return it; one run at the very end
+  oos_start: "2021-01-01"       # Phase-1 split only (that period is contaminated); Phase 2 uses walk-forward inside 2014-2024
+  intrabar_resolution: true     # use M1 where available, otherwise assume SL first
+  monte_carlo_runs: 5000
+  out_dir: scalp_system/reports

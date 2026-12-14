@@ -1,0 +1,13 @@
+{
+ "source": "C:\\Users\\user\\OneDrive\\Desktop\\scalping project_backup_P6_P9b_combined_2026-11-22",
+ "files": {
+  "backtest.py": "2138b0b426ca18e7915c5ff59ef36503cff05c9dfd79c2b9d3405902a3a8c955",
+  "combined.py": "e39487684f4e23f823e4a37e2554faf390fcdf460e4f14f166e0a941a0d2943f",
+  "compare_versions.py": "6961c77161801419d75e6b0cec01d88b8d865b14736449e2a98ea6453a1b0e37",
+  "config.py": "b1af78a4993e93c559736b3a0988e862ecabd1ba9385b039b77fc4f9a88a5047",
+  "mt5_data.py": "08013eed8ca7e38aecc2522db7c672ca206218aafe47918b8c1c1b575ca95c61",
+  "patterns.py": "898b26f8764dd3cde16428caa23c3741e3256e60529c8c22bfcae025514df38f",
+  "strategy.py": "d14283d1aa8702a36a077376f99e51af7513453f8cd08bc862882722bdb3d456",
+  "versions.py": "9a3404180f53ca4382a5328894e09c0be8e2647a8546897a2b5e3fa59302ac3a"
+ }
+}

@@ -1,0 +1,79 @@
+# GB4 RULE C DEMO EXECUTION CONFIGURATION  (config_id GB4C-DEMO-CFG-v1)  -  GOLD H1 BUY ONLY, FIXED 0.01 LOT, SEPARATE FROM THE OTHER DEMOS (own config, approval, ledger, magic number, task).
+# STATUS: PROPOSED. NOT YET APPROVED. No order can be placed until the owner writes config/GB4_DEMO_APPROVAL.txt for THIS exact file (run scripts\gb4_demo_show_config.py).
+# Editing this file, or any rule file listed in [lock], stops the bot until it is approved again.
+# LIVE TRADING IS NOT A SUPPORTED MODE. The account must be the DEMO account below, on the server below.
+#
+# LOCKED RULES (GB4 rule C, research/h1_momentum):
+#   Entry, checked at each H1 close (Standard GOLD candles): (1) close above the highest high of the previous 24 H1 candles, first time only; (2) green body at least 1.0 x ATR(14) of the candle before;
+#   (3) tick volume above the average of the previous 10 candles. BUY only, at the start of the next candle. One GB4 trade at a time.
+#   Stop: 1.5 x ATR below. Target: 4R if the market is strong (daily close above daily 200 EMA, H4 close above H4 20 EMA, H4 20 EMA above 50 EMA), else 3R.
+#   After an H1 candle CLOSES above +1R, the stop moves to +1R, once. Close after 48 H1 candles. No news filter (the history test had none).
+# HISTORY (in-sample, 2014 to 20 Nov 2026): +138R, 1039 trades, 44% profitable, worst fall 21R; with a $0.55 spread +82R, fall 29R. NOT shown better than the plain 1:4 version.
+
+[meta]
+config_id = "GB4C-DEMO-CFG-v1"
+mode = "DEMO_ONLY"
+
+[account]
+number = 100000001                       # the same XM "Ultra Low Standard" DEMO account as the other demos; this strategy has its own magic number
+server = "XMGlobal-MT5 2"
+allowed_servers = ["XMGlobal-MT5 2"]
+terminal_path = "C:/Program Files/XM Global MT5/terminal64.exe"
+required_trade_mode = "DEMO"
+
+[sizing]
+equity_basis = "fixed_lot"
+fixed_lot = 0.01
+reporting_reference_equity = 10000.0     # REPORTING ONLY
+
+[rule]
+stop_new_entries_at_fall_r = 22.0        # closed trades fall 22R from their highest total -> no new entries (worse than the history test's worst primary fall of 21R)
+
+[risk]
+enforce_risk_caps = false                # DEMO ONLY (same choice as the other demos): caps are computed and recorded but do not reject. Kept ALWAYS: demo-only account block, mandatory SL/TP, duplicate protection,
+                                         # broker validation, feed/stale/drift/spread checks, margin, kill switch, automatic loss kill, one trade at a time.
+per_trade_risk_limit_pct = 0.5
+exit_slippage_allowance_spreads = 1.0
+daily_loss_limit_pct = 1.5
+weekly_loss_limit_pct = 3.0
+max_open_positions = 1
+group_open_risk_cap_pct = 1.5
+total_open_risk_cap_pct = 3.0
+max_spread_to_stop_ratio = 0.15
+max_entry_drift_to_stop_ratio = 0.25
+max_feed_offset_to_stop_ratio = 0.10
+max_stop_distance_change_ratio = 0.20
+kill_switch_file = "C:/GOLD_UNIFIED/config/KILL_GB4_DEMO"   # creating this file flattens the GB4 position and blocks new GB4 orders (the other demos are not affected)
+kill_on_drawdown_pct = 10.0              # THIS bot's own loss (closed + open) of 10% of the starting balance trips its kill switch
+
+[news]
+require_class = "ANY"
+
+[protection]
+require_sl = true
+require_tp = true
+protective_tp_r = 10.0                   # not used: every GB4 order has its own 3R or 4R target
+
+[execution]
+deviation_points = 30
+
+[strategies.GB4_C]
+enabled = true
+timeframe = "H1"
+magic = 27110301                         # GB4 range 271103xx
+has_native_tp = true
+trailing = "none"                        # the single stop move of rule C is done by gb4_demo/tick.py
+max_signal_age_min = 10
+allow_concurrent = false                 # one trade at a time, as in the history test
+sl_from_fill = true                      # the stop DISTANCE (1.5 ATR) is applied from the fill
+note = "Research candidate, demo only. GB4 rule C."
+[strategies.GB4_C.symbol_map]
+GOLD = "GOLD.i#"
+
+[lock.files]
+"gb4_demo/__init__.py" = "8fe718a6ebcb2a475fd267248e3b5c861110c364f232199b8ee0101a97d42d74"
+"gb4_demo/tick.py" = "92066466f733f3641af594482b6bc8ea96e31bd105fb393ee80cd91e8ace2d02"
+"research/h1_momentum/backtest.py" = "f5578b7c04e7e83304f6121eed444451e2c12f76ee5f99bd349454f04ffacf5e"
+"research/h1_momentum/backtest_volume10.py" = "194c93d0e0f49f44e6ecd32b46ea5794c3e1aee1fc5ed7f0c90e7375b4f3a2f1"
+"research/h1_momentum/backtest_owner_rule.py" = "f3824992ca917b3217765d12e7010169f78e670d3fda17438450a1e0a77d7e69"
+"research/h1_momentum/momentum_record.py" = "bbf2bc98eed2420760e080e1993064256571f45ea60daa6cdb832ff8094d5dbc"

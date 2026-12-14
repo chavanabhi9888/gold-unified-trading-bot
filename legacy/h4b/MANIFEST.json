@@ -1,0 +1,19 @@
+{
+ "source": "C:\\scalp",
+ "note": "byte-identical copies of the FROZEN scalp_system session-breakout strategy (H4b) and its minimal dependencies; the bot's execution code is NOT vendored",
+ "files": {
+  "scalp_system/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scalp_system/config/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scalp_system/config/default.yaml": "2ada1c58f3db400668ffb82b084d3fb184f115bce9cad5509d508e95d430d1af",
+  "scalp_system/config/settings.py": "874981c9638d5f892de670e7c7dc9abc6e75b8afc0a46c3e821b574c573e5f57",
+  "scalp_system/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scalp_system/data/sessions.py": "a36a4a4830537a35d2a3bc70f15c71c9f7e8d8cafdf19c48a9c5431fa33b697b",
+  "scalp_system/data/validate.py": "5d52d24404dc74fd84e54148269efe1562bf75fa5ce825e86402040b872c73a7",
+  "scalp_system/indicators/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scalp_system/indicators/library.py": "fb512d362e69c166cea829a40461b6135c48de706ad3f890b1373fdbbcde8329",
+  "scalp_system/indicators/mtf.py": "dcc79873c773a620eebb1ce8bd3e70615427f3716471cef1ae405e5c62b11e9c",
+  "scalp_system/strategies/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scalp_system/strategies/base.py": "fc98cbf386746c178cb5a5c8b086e1183189cf52e6fed5aecd19756b22634d37",
+  "scalp_system/strategies/session_breakout.py": "0c7105bb8a08626adb439d5c6199e6e71aae877c8370f42834a2620064f634d7"
+ }
+}

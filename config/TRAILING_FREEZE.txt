@@ -1,0 +1,18 @@
+# TRAILING FREEZE (owner, 11 Dec 2026). A bot listed here keeps its FIRST stop and target as placed:
+# no trailing stop, no profit lock / ladder / half lock, no stop moved to +1R, no target extension.
+# Everything else still works (entries, MA quick exit, time limits, MA 5m crossover exit, kill switches).
+# To switch a bot's trailing back ON: delete its line (or put # in front). Takes effect at its next check.
+# Close any trade by hand in the MT5 phone app at any time: the bots record it as "closed manually by the user".
+
+MA_M1                 # MA 1m: +5 lock, profit ladder, per-candle exit
+MA_S1                 # MA 1m scalp: profit lock ladder
+MA_M5                 # MA 5m: candle trail, half lock, target extension
+SR_M15                # Level bounce 15m: closed-candle trail, weak-momentum stop, half lock
+S4                    # S4: trail after +1R
+P6                    # P6: step trail
+P9b                   # P9b: step trail
+forward_h4b_native    # h4b: trailing breakout
+forward_h4pb_native   # h4pb: step trail
+GB4_C                 # GB4-C: rule C stop to +1R
+S4_BTC                # S4 BTC: trail after +1R
+H4B_BTC               # h4b BTC: trailing breakout

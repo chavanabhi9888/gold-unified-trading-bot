@@ -1,0 +1,22 @@
+{
+ "measured_on": "Standard ticks 2023-11 to 2025-07",
+ "box_minutes": 10,
+ "box_ratio_cut_atr_h1": 0.2622,
+ "speed_ratio_cut": 1.562,
+ "imbalance_cut": 0.314,
+ "min_quotes_10s": 10,
+ "news_buffers": {
+  "NFP, CPI, FOMC": {
+   "events": 68,
+   "before_min": 30,
+   "after_min": 116,
+   "measured_after_min": 116
+  },
+  "ISM": {
+   "events": 40,
+   "before_min": 30,
+   "after_min": 30,
+   "measured_after_min": 6
+  }
+ }
+}

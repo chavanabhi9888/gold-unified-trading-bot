@@ -1,0 +1,93 @@
+# BTCUSD DEMO EXECUTION CONFIGURATION  (config_id BTC-DEMO-CFG-v2)  -  S4 AND h4b, FIXED 0.01 LOT, SEPARATE FROM THE GOLD DEMO (own config, approval, ledger, magic number, task and logs).
+# STATUS: PROPOSED. NOT YET APPROVED. No order can be placed until the owner writes config/BTC_DEMO_APPROVAL.txt for THIS exact file (run scripts\btc_demo_show_config.py).
+# Editing this file in any way changes its SHA-256 and invalidates an existing approval.
+# LIVE TRADING IS NOT A SUPPORTED MODE. The account must be the DEMO account below, on the server below.
+# Nothing in this file or in the btc_demo package touches the gold demo (config\demo_execution.toml, data\demo_ledger.db, magic numbers 27110101-27110109).
+
+[meta]
+config_id = "BTC-DEMO-CFG-v2"
+mode = "DEMO_ONLY"
+
+[account]
+number = 100000001                       # the same XM "Ultra Low Standard" DEMO account as the gold demo (BTCUSD# is listed there); the BTC strategy has its own magic number
+server = "XMGlobal-MT5 2"
+allowed_servers = ["XMGlobal-MT5 2"]
+terminal_path = "C:/Program Files/XM Global MT5/terminal64.exe"
+required_trade_mode = "DEMO"
+
+[sizing]
+equity_basis = "fixed_lot"               # EVERY BTC demo order is exactly 0.01 lot (0.01 BTC, about $600 of exposure). Never derived from balance or equity.
+fixed_lot = 0.01
+reporting_reference_equity = 10000.0     # REPORTING ONLY
+
+[risk]
+enforce_risk_caps = false                # DEMO ONLY (same owner choice as the gold demo): caps are computed and recorded but do not reject. Kept ALWAYS: demo-only account block, mandatory SL/TP, duplicate protection,
+                                         # broker validation, feed/stale/drift/spread checks, margin, kill switch, automatic drawdown kill.
+per_trade_risk_limit_pct = 0.5
+exit_slippage_allowance_spreads = 1.0
+daily_loss_limit_pct = 1.5
+weekly_loss_limit_pct = 3.0
+max_open_positions = 3
+group_open_risk_cap_pct = 1.5
+total_open_risk_cap_pct = 3.0
+max_spread_to_stop_ratio = 0.15          # skip when the spread is more than 15% of the stop distance (BTCUSD# on Ultra Low: about $15 against a stop of about $2,000-$5,000)
+max_entry_drift_to_stop_ratio = 0.25     # skip when the live price has moved more than 25% of the stop distance from the signal's reference price
+max_feed_offset_to_stop_ratio = 0.10     # Standard BTCUSD versus Ultra Low BTCUSD#: skip when the same bar's close differs by more than 10% of the stop distance
+max_stop_distance_change_ratio = 0.20
+kill_switch_file = "C:/GOLD_UNIFIED/config/KILL_BTC_DEMO"   # creating this file flattens the BTC demo positions and blocks new BTC orders (the gold demo is not affected)
+kill_on_drawdown_pct = 10.0              # account equity 10% below the BTC ledger's starting balance trips the BTC kill switch
+
+[news]
+require_class = "ANY"                    # S4 (not S4N) has no news rule; the signal class is always VALID
+
+[protection]
+require_sl = true
+require_tp = true
+protective_tp_r = 10.0                   # S4 has NO profit target: a far safety-net TP at 10 x the stop distance is added and recorded as exit_type "protective_tp", never as a strategy exit
+
+[execution]
+deviation_points = 2000                  # maximum slippage in points; BTCUSD# has 2 digits, so 2000 points = $20 (the gold demo uses 30 points = $0.30)
+
+[strategies.S4_BTC]
+# SIMPLE S4 (owner, 3 Dec 2026, demo only): every H4 close beyond the 80-candle range with the EMA50 slope (the "first close only" rule is removed).
+# Trailing: after +1R (closed H4 candles) the stop follows 1R behind; the target starts at 3R and stays 2R ahead. NOT the tested/frozen strategy (reports/s4_simple/REPORT.md). Back: variant = "standard" and the old values.
+variant = "simple_breakout"
+tp_rr = 3.0
+enabled = true
+timeframe = "H4"
+magic = 27110201                         # BTC range 271102xx; the gold demo uses 27110101-27110109
+has_native_tp = true
+trailing = "h4_after_r"
+trail_value = 1.0
+max_hold_hours = 960                     # frozen maximum holding time: 40 days
+max_signal_age_min = 20
+allow_concurrent = true                  # DEMO ONLY: an open trade never blocks the next signal (same owner choice as the gold demo)
+note = "Tier C, demo only. Frozen S4 (Donchian-80 on H4) run on BTCUSD. Backtest 2018-2026: +0.09R per trade, 95% interval [-0.08, +0.28], no evidence of an edge; mostly long trades in a market that rose 50x. Demo execution is for observing broker behaviour."
+[strategies.S4_BTC.symbol_map]
+BTCUSD = "BTCUSD#"
+
+[strategies.H4B_BTC]
+# h4b ON BTCUSD (owner, 4 Dec 2026, demo only): the SAME rules as the gold h4b demo (trailing session breakout, longer hours, USD news blackout, flat before server midnight), weekdays only.
+# NOT proven and it LOST in the 2018-2026 test on BTC: -$4284 at the recorded spread, +$40 with no cost at all (reports/btc/H4B.md). To switch off: enabled = false.
+variant = "trailing_breakout"
+session_hours = "long"
+enabled = true
+timeframe = "M5"
+magic = 27110202
+has_native_tp = true
+tp_rr = 3.0
+sl_from_fill = true
+trailing = "breakout_trail"
+trail_value = 1.0
+require_news_class = "NOT_BLACKOUT"
+max_signal_age_min = 10
+max_entry_drift = 0.5
+allow_concurrent = true
+no_entry_after_server_minute = 1410
+flatten_server_minute = 1435
+max_hold_bars = 96
+bar_minutes = 5
+max_hold_hours = 8
+note = "Demo learning. Same rules as gold h4b; lost in the BTC history test."
+[strategies.H4B_BTC.symbol_map]
+BTCUSD = "BTCUSD#"

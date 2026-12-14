@@ -1,0 +1,28 @@
+23-Nov London  SELL   3617.9 | first close beyond 13:35 | volume ok 18:20 AFTER current hours: stop -5.7 $
+24-Nov London  BUY    3625.5 | first close beyond 14:20 | volume ok 18:45 AFTER current hours: stop -9.3 $
+24-Nov London  SELL   3615.0 | first close beyond 14:00 | volume ok 14:05: stop -9.5 $
+24-Nov NewYork SELL   3613.2 | first close beyond 20:40 | no trade: volume too low on every breakout candle
+25-Nov London  BUY    3531.8 | first close beyond 14:05 | no trade: volume too low on every breakout candle
+25-Nov London  SELL   3513.8 | first close beyond 17:10 | volume ok 17:10 AFTER current hours: target +21.2 $
+25-Nov NewYork BUY    3509.0 | first close beyond 23:25 | no trade: volume too low on every breakout candle
+25-Nov NewYork SELL   3465.4 | first close beyond 20:10 | no trade: volume too low on every breakout candle
+26-Nov London  BUY    3575.0 | first close beyond 15:15 | no trade: volume too low on every breakout candle
+26-Nov London  SELL   3562.7 | first close beyond 15:55 | no trade: volume too low on every breakout candle
+26-Nov NewYork BUY    3577.2 | first close beyond 20:05 | no trade: volume too low on every breakout candle
+26-Nov NewYork SELL   3567.1 | first close beyond 23:10 | no trade: volume too low on every breakout candle
+27-Nov London  BUY    3665.5 | first close beyond 13:45 | volume ok 17:20 AFTER current hours: stop -6.0 $
+27-Nov London  SELL   3652.6 | first close beyond 18:50 | no trade: volume too low on every breakout candle
+27-Nov NewYork BUY    3650.9 | first close beyond 23:35 | no trade: volume too low on every breakout candle
+27-Nov NewYork SELL   3632.2 | first close beyond 20:10 | no trade: volume too low on every breakout candle
+30-Nov London  SELL   3653.2 | first close beyond 13:55 | volume ok 17:35 AFTER current hours: target +17.4 $
+30-Nov NewYork BUY    3638.5 | first close beyond 20:30 | no trade: volume too low on every breakout candle
+01-Dec London  BUY    3650.7 | first close beyond 14:25 | volume ok 18:05 AFTER current hours: stop -7.6 $
+01-Dec NewYork SELL   3635.9 | first close beyond 20:05 | no trade: volume too low on every breakout candle
+02-Dec London  BUY    3613.6 | first close beyond 13:35 | volume ok 14:00: TIME -1.0 $
+02-Dec NewYork SELL   3644.5 | first close beyond 21:00 | no trade: volume too low on every breakout candle
+03-Dec London  BUY    3689.4 | first close beyond 15:30 | volume ok 15:30: target +31.9 $
+03-Dec London  SELL   3658.7 | first close beyond 13:45 | no trade: volume too low on every breakout candle
+
+first close beyond a line: {'in current hours': 19, 'later': 5}
+trades in CURRENT hours: 3, winners 1, total +21.5 $ (0.01 lot, recorded spread)
+trades ONLY the longer hours add: 6, winners 2, total +10.0 $ (0.01 lot, recorded spread)

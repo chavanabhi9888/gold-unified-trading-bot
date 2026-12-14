@@ -1,0 +1,12 @@
+{
+ "K": 7.8537144588045535,
+ "E": 0.4482758620690119,
+ "R": 2.0328597793262873,
+ "atr_low": 0.6449901121351067,
+ "atr_high": 1.063128384318817,
+ "candles": 530190,
+ "measured_on": "2015-01-01 to 2022-12-30 (development only)",
+ "quantiles": "K = 95th pct |z|, E = 80th pct efficiency ratio, R = 95th pct range/ATR; ATR thirds",
+ "engine_sha256": "e0e57fe59f77adffb5dafe55989e2af8e512ef196b15066cd8f0502fbb3d9749",
+ "plan_sha256": "4bf8661a2779d50cc8415537cdda4d206aa4765aa6ec863164c10745d26bc1cb"
+}

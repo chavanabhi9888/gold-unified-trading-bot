@@ -1,0 +1,29 @@
+{
+ "calmest year-start window 2019-01..2019-07": {
+  "m15_bars": 12236,
+  "signals": {
+   "P6": 6,
+   "P9b": 2
+  },
+  "median_atr14_usd": 15.2,
+  "min_atr14_usd": 3.1,
+  "p5_atr14_usd": 5.8
+ },
+ "recent window 2025-09..2026-11": {
+  "m15_bars": 43215,
+  "signals": {
+   "P6": 13,
+   "P9b": 8
+  },
+  "median_atr14_usd": 215.0,
+  "min_atr14_usd": 15.1,
+  "p5_atr14_usd": 79.2
+ },
+ "frozen_limits": {
+  "MIN_SL": 1.5,
+  "MAX_SL": 15.0,
+  "ZONE_MIN": 0.3,
+  "ZONE_MAX": 3.0,
+  "SL_BUFFER": 0.5
+ }
+}

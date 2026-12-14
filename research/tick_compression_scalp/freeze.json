@@ -1,0 +1,9 @@
+{
+ "frozen_utc": "2026-11-28T14:53:15+00:00",
+ "note": "written before the first run on real data",
+ "files": {
+  "PLAN.md": "8be031294e60e5f20dfbdfec3230235d21956f019db78ae2de2d88a8ea42cab7",
+  "engine.py": "3023bcc1572a3248a987b1d01ab87255b13324f500fc181ad54e14f2f4067993",
+  "dev_thresholds.json": "ff1059033525317da9093edcae5301e6fa28d51996bf6d526cf1d7edb94e8949"
+ }
+}

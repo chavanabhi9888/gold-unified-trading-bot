@@ -1,0 +1,6 @@
+{False: 112, True: 27}
+ALL   take n=139 win= 39% total=  -59.7 per=-0.43 | skipped n=  0 total=    0.0
+A     take n= 53 win= 49% total=   32.2 per= 0.61 | skipped n= 86 total=  -91.9
+B     take n= 27 win= 56% total=   30.0 per= 1.11 | skipped n=112 total=  -89.7
+V     take n= 15 win= 53% total=   31.6 per= 2.11 | skipped n=124 total=  -91.3
+MAIN  take n= 74 win= 45% total=   10.2 per= 0.14 | skipped n= 65 total=  -69.9

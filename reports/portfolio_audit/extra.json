@@ -1,0 +1,72 @@
+{
+ "common_window": [
+  "2018-06-18",
+  "2026-11-19",
+  2176
+ ],
+ "excluded_by_window": {
+  "P6": 1,
+  "P9b": 0,
+  "S4": 98,
+  "H4B": 4,
+  "H4PB": 318
+ },
+ "p9b_identical_to_p6": 245,
+ "p9b_identical_in_window": 245,
+ "p6_buys_in_window": 580,
+ "p9b_buys_in_window": 290,
+ "exposure": {
+  "USD de-duplicated (P6, P9b, S4, H4PB)": {
+   "max_open_positions": 10,
+   "max_gross_lots": 0.1,
+   "max_net_lots": 0.1,
+   "max_open_planned_stop_usd": 547.95,
+   "entries_made_while_BUY_and_SELL_were_both_open": 1
+  },
+  "USD every order (P9b copies kept)": {
+   "max_open_positions": 10,
+   "max_gross_lots": 0.1,
+   "max_net_lots": 0.1,
+   "max_open_planned_stop_usd": 547.95,
+   "entries_made_while_BUY_and_SELL_were_both_open": 1
+  }
+ },
+ "worst_fall": {
+  "usd": 842.6996373496959,
+  "from_date": "2025-10-17",
+  "to_date": "2025-12-11"
+ },
+ "demo_equity": [
+  "2026-11-24T20:49:54+00:00",
+  "2026-11-27T19:02:01+00:00",
+  9982.34,
+  9864.15
+ ],
+ "demo_decisions": [
+  {
+   "strategy": "S4",
+   "decision": "REJECT",
+   "n": 1
+  },
+  {
+   "strategy": "S4N",
+   "decision": "REJECT",
+   "n": 1
+  },
+  {
+   "strategy": "forward_h4pb",
+   "decision": "REJECT",
+   "n": 3
+  },
+  {
+   "strategy": "forward_h4pb_native",
+   "decision": "ACCEPT",
+   "n": 3
+  },
+  {
+   "strategy": "module_b",
+   "decision": "REJECT",
+   "n": 12
+  }
+ ]
+}

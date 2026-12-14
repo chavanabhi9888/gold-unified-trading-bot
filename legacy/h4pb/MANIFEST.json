@@ -1,0 +1,9 @@
+{
+ "source": "C:\\scalp\\research_v2",
+ "note": "byte-identical copies of the FROZEN H4-EMA-PB research code (FROZEN_SPEC.md, hash intact); only the signal code is vendored, execution wrapper is re-implemented as glue in adapters/h4pb_adapter.py",
+ "files": {
+  "data_io.py": "14825bc7666156476672089ab2ffeb5b88e7ff61ca9a0d07167429668c396a39",
+  "indicators.py": "54b0e33cddc8b857a2a2f6c5746ba012783e5407774513cbbca727fcdc50dd9b",
+  "strategies.py": "67310f47584171079381b6432aac63afbffd7e89e3166065e70c2484bb27606f"
+ }
+}

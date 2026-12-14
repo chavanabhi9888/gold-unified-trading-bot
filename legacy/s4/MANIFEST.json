@@ -1,0 +1,29 @@
+{
+ "source": "C:\\Users\\user\\OneDrive\\Desktop\\fresh development",
+ "files": {
+  "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "app/config.py": "dd20c903fdc0dcd7aa804839d711873a43b4eb7f3bf270de49c1ecbba2fb5b95",
+  "app/logging_config.py": "13aeec3f574262fb954b38bc3e60dc8c615182ea4759fe23341f210a6cdc0000",
+  "app/main.py": "64a952a966ee586de8acd075383ddbcf35200d3cf2f66b723e75a746dd947494",
+  "app/selftest.py": "4118e74ec4cc425ec74bb997fc2378ca7d262fec97053c40db3b4c899bf4419e",
+  "data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "data/data_validation.py": "4052a17329981e8ccb98ff31065aa105906a8a5d2bbca61299a3615bd136509b",
+  "data/market_data.py": "12192cc3cf12a7305d2224fb1ab27169a891935ecedd7f029b77b0c3421f471c",
+  "data/mt5_connector.py": "ad3ab712e6ac9ffe4eaa720fa8ae08da545cbff4fc908f8131e17f8065018b5c",
+  "data/timezone.py": "e2ba8c745dc50bdaa04321b65456c9f8d6058343b9e357b5264372b016e2fa5b",
+  "research/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "research/backtest.py": "89bcdd2d6876e73b839a7b94d12296790ca2ec048cb71fbd4bb9d8c60c4a8471",
+  "strategy/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "strategy/base_strategy.py": "219b236502c072f1e877ea501ba9a38d55fe57a28fb1e3a7899f67dbbecde930",
+  "strategy/calendar_providers.py": "3cac1fd23948e4ffcf1428b173fe7c9a92d8240f7e04b646184a48685b7a8d37",
+  "strategy/candidates.py": "f570dd671fff2b15ab43eb6034f65f344516328803cfa5bb9e54356cfe099e5f",
+  "strategy/indicators.py": "bdc7eafcf50cdd8e61ac703616cdd8a2bf010646666d272ecf2087a6dd64c5ab",
+  "strategy/market_structure.py": "372e30bea2fe8c48fdd5ec38ea80f991b4d7db81fa17fa661fce25d8177fff9b",
+  "strategy/news_aware.py": "c1a177a628a4e4eae8b4b1f704a27f79e17c4a6fdb8573dd30b785fb7d8bc41d",
+  "strategy/news_filter.py": "52395c6920bb2dacb012c0b34539a37dc4866d886fa45c2b875f14c796327087",
+  "strategy/news_guard.py": "8d0048a4ff15655563d3092443463a6bcd63e59c71a4d86f7bfb2263edd60ac7",
+  "strategy/session_strategies.py": "63473e3d4f37d4b567e3220f4ddb825aed6a66f148feaf88e4455fe5b44f04c2",
+  "strategy/sessions.py": "747932a0b66ce8b7a1e446670ecc4b4e5084c0558d275303a3098466affdcb52",
+  "strategy/signal_engine.py": "64d804251e4709772f9f894caea1855ae37439a19ada8e17352e1cc6a9f083d2"
+ }
+}

@@ -1,0 +1,204 @@
+# MOVING-AVERAGE DEMO EXECUTION CONFIGURATION  (config_id MA-DEMO-CFG-v4)  -  GOLD, MA 1m (EMA 9/21) and MA 5m (EMA 20/50), FIXED 0.01 LOT, SEPARATE FROM THE OTHER DEMOS.
+# STATUS: PROPOSED. NOT YET APPROVED. No order can be placed until the owner writes config/MA_DEMO_APPROVAL.txt for THIS exact file (run scripts\\ma_demo_show_config.py).
+# Editing this file, or any rule file listed in [lock], stops the bot until it is approved again.
+# LIVE TRADING IS NOT A SUPPORTED MODE.
+#
+# HONEST HISTORY (0.01 lot, with spread and slippage). OBSERVATION ONLY, no edge shown:
+#   MA 1m: research/ma_learn_m1, final check 2020-2022: 1745 trades, -$1,026 (-$0.59 a trade). Without spread about zero (-$59).
+#   MA 5m: research/ma_demo, 2015-2022: 8504 trades, -$4,625 (-$0.54 a trade), lost every year. Without costs about zero (+$85).
+#
+# RULES. MA 1m: every unprocessed EMA 9/21 crossover on a closed M1 candle; no model score or S/R entry filter.
+#        MA 1m profit ladder (owner, 7 Dec 2026, positive exit only): best price +3 / +5 / +7 / +10 -> stop at least +0.3 / +1.5 / +3.5 / +6.0 (beyond +10: 60% of the best gain). The highest of ladder, +5 lock and EMA line / trend exit wins; never back.
+#        MA 1m and MA_S1 (owner, 7 Dec 2026): while a trade of the same strategy is open, a new crossover is skipped when the volume is very weak (under 0.5 x the previous 20-candle average) AND the market is sideways (20-candle efficiency under 0.25).
+#        MA 1m v5 (owner, 4 Dec 2026) replaces the earlier stop, target, profit lock and runner:
+#        stop FIXED 6.00 from the fill; NO fixed target (the broker holds a safety target 10 x the stop = 60.00).
+#        Once +5.00: stop to +1.00. Then each closed M1 candle picks the exit (an open trade can switch):
+#        strong move (efficiency of 20 candles >= 0.35 in the trade direction and ATR >= its 240-candle median) = EMA line: BUY 3.00 below EMA 9, SELL 3.00 above EMA 21;
+#        otherwise trend and volume: trend over = close; volume >= 20-candle average = 0.25 x ATR behind EMA 21; lower volume = 3.00 behind the best.
+#        The stop never moves back. 60-candle limit. Entry drift limit 25% of the stop (both strategies).
+#        NOT PROVEN: similar rules, and switching between them, lost after costs on 2015-2022 (research/ma_dynamic_exit).
+#        MA 1m ONE SIDE AT A TIME (owner, 4 Dec 2026): no new trade against an open MA 1m trade; more trades in the same direction are still allowed.
+#        MA 5m: EMA 20/50 cross on the last closed M5 candle, not when that candle closes at or after 23:12 server time.
+#        MA 5m takes every 20/50 crossover (owner, 3 Dec 2026): support/resistance only shape the stop and target (1.5 x stop when no level has room); MINIMUM stop 5.00 (owner, 3 Dec 2026), the largest stop is then the larger of 3 x ATR and 5.00.
+#        Both: BUY and SELL, entry after the candle closes. Several trades may be open at the same time.
+# CHANGES: MA_M1 uses the unfiltered EMA 9/21 crossover with the v5 exit above.
+#          MA_M5 CLOSES at the next opposite EMA20/50 cross (owner, 3 Dec 2026; it only paused before) and has no 60-candle limit;
+#          trailing (owner, 7 Dec 2026, replaces the price-by-price trail): once per completed M5 candle, after +10.00 (owner, 9 Dec 2026; was +4.00), the stop goes to the best candle high/low since entry minus 10.00 (was 6.00; at least +1.00); TP extension +1R inside 0.25R of target; exit at the next opposite crossover. HALF-PROFIT LOCK (owner, 10 Dec 2026): once the best price is +10.00 from the entry, the stop is at least entry + half of the best gain (sr.m5_half_lock), checked with the live price; the tighter of this and the candle trail wins. research/ma_m5_stop_lock: better than without in both periods, about +0.29 a trade.
+#          entry filter (owner, 7 Dec 2026): no SELL when an M5 or M15 support is less than 4.00 below the entry; no BUY when a resistance is less than 4.00 above (sr.M5_SR_BLOCK). Same rule for MA_M1 (not MA_S1). MA_M5 only: a trade at the level is still taken when the 1-hour trend backs it (last closed 1h close above / below its EMA 50). Not tested on history.
+#          MA_M5 Reel rules (owner, 8 Dec 2026, copied from the Lab Reel bot; NOT TESTED ON HISTORY, the London-session version of the idea failed in research/ema_pivot_reel): (1) BUY only when the close is above the daily pivot P, SELL only below (Traditional pivots of the previous server day);
+#          (2) entries only when the cross candle closes inside Asia + New York hours: none from 07:00 to 16:00 UTC, none on Friday from 20:30 UTC; an open MA_M5 trade is closed at 07:00 UTC and on Friday at 20:30 UTC (only trades opened inside the window);
+#          (3) stop beyond the last 10-candle swing + 0.1 x ATR, at least 0.5 x ATR, at most 3 x ATR (replaces the 5.00 minimum); (4) the daily pivots P, R1-R3, S1-S3 are support / resistance levels too; the target must give at least 1R, else 1.5 x the stop.
+#          SR_M15 "Level bounce 15m" (owner, 8 Dec 2026, ma_demo/bounce.py): trades only the typed dashboard levels, closed 15m candles only; bounce, failed breakout and confirmed breakout; stop at most 10.00; no trade at a level touched by 5+ of the previous 16 candles. Full rules at the top of bounce.py. One trade at a time, 4 a day, closed Friday 20:30 UTC. Fitted to 7-8 Dec: NOT BACKTESTED.
+#          QUICK EXIT (owner, 9 Dec 2026): a trade that never reached +1.00 is closed at market: MA_M1 after 90 seconds, MA_S1 after about 45 (ma_demo/sr.py quick_exit). Replaces the 5-minute stalled-trade rule. Seen on a few days of demo ticks only.
+#          MA_M1 VERSION B (owner, 11 Dec 2026): quick exit OFF for MA_M1 only; it keeps the -6 stop and the 60-candle close (MA_S1 keeps its quick exit). research/ma1_exit_4way on real ticks 1 Sep-29 Nov: -516 -> -389, still a loss. If the trailing freeze is lifted MA_M1 gets the ladder back, which tested worse (-705).
+#          MA_M1 FLAT MARKET (owner, 10 Dec 2026): no MA_M1 entry when ADX(14) of the last finished 15-minute candle is under 25 (ma_demo/sr.py m1_flat). MA_S1 too since 11 Dec 2026 (owner: "add ADX 25 only in 1ma scalp"; not replayed for the scalp before the change). research/ma_any_of_three: loses less than every crossover in all 4 tests (real ticks Aug-Nov, 2015-2022), still a loss in all 4.
+#          SR_M15 HALF LOCK (owner, 10 Dec 2026): every SR_M15 trade, once the best price is +10.00, keeps the stop at least entry + half of the best gain (bounce.half_lock, live price). Chosen on 7 demo trades only (hindsight). The failed-breakout distance limit (10.00 from the level) added the same day was removed by the owner on 11 Dec 2026.
+#          LIQ_M5 "Liquidity break 5m" (owner, 11 Dec 2026, ma_demo/liquidity.py): a SEPARATE bot from the liquidity research. BUY after the first 15m close above yesterday's high AND the next two 5m candles closing green above it (SELL: mirror; owner, 14 Dec 2026), 01:00-21:55 server, day opened inside; stop 0.25 x daily ATR back inside the old range; skip if the stop is over 0.75 x daily ATR; target 1.5R; no trailing; closed at 23:50 server. One trade at a time, at most 2 a day. research/liquidity_entry_check: per trade 2015-19 -0.33, 2020-22 +0.08, Jul-Dec 2026 -1.06; not shown profitable. Demo only.
+#          SR_M15 LOST MOMENTUM (owner, 9 Dec 2026): a passed level + a small-bodied closed 15m candle just beyond it: stop 2.00 behind that level (below a support, above a resistance), leaving room for a bounce from it (ma_demo/bounce.py weak_stop).
+#          OWN LEVELS (owner, 8 Dec 2026): prices typed on the dashboard Levels tab (data/manual_levels.json; NOT hash-locked, can be changed without a new approval) replace the bot's levels for the 4.00 entry block of MA_M1 and MA_M5 until the owner changes them (no expiry); prices farther than 5% from the market are ignored; otherwise the bot's levels.
+#          MA_S1 wait + fast ladder (owner, 8 Dec 2026): for the first 8 minutes after the fill the stop is not moved (stays -2.50, target 4.00) unless the best price reaches +3.00. The ladder (replaces the 0/+1/+2 lock and the trend hold below): best +1.5 -> stop -0.5; +2 -> +1.5; +3 -> +2.5; +3.5 -> +3.0 (0.50 behind the best price from +2). 10-day replay: -68.5 against -86.5 now (slippage 0.12), still a loss; sample small.
+#          MA_S1 trend hold (owner, 8 Dec 2026): while the M1 trend favours the trade (EMA 9 beyond EMA 21 and the close beyond EMA 21) the stop stays at least 1.50 behind the best price instead of the fast 0/+1/+2/1-behind lock.
+#          MA 1m + MA_S1 entry check (owner, 8 Dec 2026): a cross is refused when a big 1m candle (body >= 1.5 x ATR in the last 5) or a drift (>= 3 x ATR in 10 candles) is against it, or a hammer / W (double bottom) is at the support (SELL) or a shooting star / M (double top) at the resistance (BUY); levels = M5 + M15 turning points. Not tested on history.
+#          MA_S1 = MA 1m SCALP (owner, 7 Dec 2026): a copy of MA 1m with a small fixed stop and target. Same EMA 9/21 entry, same candle-by-candle judging, one side at a time, 60-candle limit.
+#          Stop FIXED 2.50 from the fill, target FIXED 4.00; when the best price is +1 / +2 / +3 the stop moves to 0 / +1 / +2, then follows 1.00 behind (never back). No +5 lock, no EMA line, no trend and volume exit.
+#          NOT PROVEN: replays on real ticks were negative (stop 2 / target 4 lost -$64 over 10 days; wider stops lost over Aug-Nov). Owner chose to run it on demo anyway.
+#          It trades the same crosses as MA_M1 at the same time (own magic 27110403, own trades and limits), so open positions can double up.
+# OBSERVATION ONLY: prior research results do not establish an edge for this modified rule.
+
+[meta]
+config_id = "MA-DEMO-CFG-v4"
+mode = "DEMO_ONLY"
+
+[account]
+number = 100000001
+server = "XMGlobal-MT5 2"
+allowed_servers = ["XMGlobal-MT5 2"]
+terminal_path = "C:/Program Files/XM Global MT5/terminal64.exe"
+required_trade_mode = "DEMO"
+
+[sizing]
+equity_basis = "fixed_lot"
+fixed_lot = 0.01
+reporting_reference_equity = 10000.0
+
+[rule]
+daily_loss_stop_usd = 80.0                       # owner 7 Dec 2026: was 60.0
+max_trades_per_day = { MA_M1 = 40, MA_M5 = 10, MA_S1 = 40, SR_M15 = 4, LIQ_M5 = 2 }
+
+[risk]
+enforce_risk_caps = false
+per_trade_risk_limit_pct = 0.5
+exit_slippage_allowance_spreads = 1.0
+daily_loss_limit_pct = 1.5
+weekly_loss_limit_pct = 3.0
+max_open_positions = 2
+group_open_risk_cap_pct = 1.5
+total_open_risk_cap_pct = 3.0
+max_spread_to_stop_ratio = 0.25
+max_entry_drift_to_stop_ratio = 0.25
+max_feed_offset_to_stop_ratio = 0.25
+max_stop_distance_change_ratio = 0.30   # owner, 4 Dec 2026 (was 0.20): an MA 5m SELL was refused at 20.3% because the stop is recalculated at order time
+kill_switch_file = "C:/GOLD_UNIFIED/config/KILL_MA_DEMO"
+kill_on_drawdown_pct = 3.0
+
+[news]
+require_class = "ANY"
+
+[protection]
+require_sl = true
+require_tp = true
+protective_tp_r = 10.0
+
+[execution]
+deviation_points = 30
+
+[strategies.MA_M1]
+enabled = true
+timeframe = "M1"
+magic = 27110401
+has_native_tp = true
+trailing = "none"
+max_signal_age_min = 1
+allow_concurrent = true
+sl_from_fill = true
+adaptive_tp_sr = true
+sr_buffer_atr = 0.10
+min_reward_r = 10.00
+max_reward_r = 10.00
+stop_max_atr = 0.01
+take_profit_max_usd = 0.00                # no target cap (owner, 4 Dec 2026: no fixed target)
+stop_min_usd = 6.00                      # FIXED stop 6.00 from the fill (with stop_max_atr 0.01 the ATR cap never exceeds it)
+note = "Unproven, observation only. EMA 9/21; stop 6.00; no fixed target (safety target 60.00); at +5.00 stop to +1.00, then EMA line or trend and volume, picked each candle; every crossover; while an MA_M1 trade is open a new crossover is skipped if volume is under 0.5 x the 20-candle average AND the 20-candle efficiency is under 0.25 (owner, 7 Dec 2026)."
+[strategies.MA_M1.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.MA_S1]
+enabled = false                          # owner 14 Dec 2026: MA 1m scalp off (lost in every time of day, reports of 26 Nov-14 Dec demo trades). Back: true, then approve again.
+timeframe = "M1"
+magic = 27110403
+has_native_tp = true
+trailing = "none"
+max_signal_age_min = 1
+allow_concurrent = true
+sl_from_fill = true
+adaptive_tp_sr = true
+sr_buffer_atr = 0.10
+min_reward_r = 1.60                      # target = 1.6 x the 2.50 stop = 4.00 from the fill
+max_reward_r = 1.60
+stop_max_atr = 0.01
+take_profit_max_usd = 4.00               # fixed target 4.00 (owner, 7 Dec 2026)
+stop_min_usd = 2.50                      # FIXED stop 2.50 from the fill (with stop_max_atr 0.01 the ATR cap never exceeds it)
+note = "MA 1m scalp. Unproven, observation only. EMA 9/21; stop 2.50; target 4.00; when the best price is +1 / +2 / +3 the stop moves to 0 / +1 / +2 then follows 1.00 behind; every crossover; one side at a time; while an MA_S1 trade is open a new crossover is skipped if volume is under 0.5 x the 20-candle average AND the 20-candle efficiency is under 0.25."
+[strategies.MA_S1.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.SR_M15]
+enabled = true
+timeframe = "M15"
+magic = 27110404
+has_native_tp = true
+trailing = "none"
+max_signal_age_min = 3
+allow_concurrent = true                  # the bot itself keeps one trade at a time
+sl_from_fill = false
+note = "NOT BACKTESTED. Owner's typed levels, closed 15m candles: bounce (target next level) and confirmed breakout (open target, trailing stop)."
+[strategies.SR_M15.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.LIQ_M5]
+enabled = true
+timeframe = "M5"
+magic = 27110405
+has_native_tp = true
+trailing = "none"
+max_signal_age_min = 3
+allow_concurrent = true                  # the bot itself keeps one trade at a time
+sl_from_fill = false
+note = "Liquidity break 5m. Not shown profitable. First 15m close beyond yesterday's high / low plus two agreeing 5m candles, stop 0.25 x daily ATR inside, target 1.5R, closed at day end. Demo observation only."
+[strategies.LIQ_M5.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.MA_M5]
+enabled = true
+timeframe = "M5"
+magic = 27110402
+has_native_tp = true
+trailing = "none"
+max_signal_age_min = 3
+allow_concurrent = true
+sl_from_fill = false
+note = "Unproven, observation only. EMA 20/50 cross with existing S/R entry plan."
+[strategies.MA_M5.symbol_map]
+GOLD = "GOLD.i#"
+
+# Reliability fixes (audit of 4 Dec 2026). Bug fixes, not strategy changes. enabled = false restores the earlier behaviour.
+[reliability]
+enabled = true
+retry_safety_close = true
+adopt_orphans = true
+reconcile_replies = true
+retry_stop_moves = true
+manage_when_unapproved = true
+classify_exits = true
+safety_close_alert_s = 60.0
+
+# Position limit for MA 1m, OFF ("baseline" never refuses). "limited" = one open position, no same-side stacking, open risk cap. It failed the history replay: reports/ma_v2/REPLAY.md
+[position_limits]
+mode = "baseline"             # baseline | limited (one position, no same-side stacking, open risk cap)
+max_open_positions = 1
+max_open_risk_usd = 7.0
+same_side_stacking = false
+
+[lock.files]
+"ma_demo/__init__.py" = "4d9d432bf18ae913d967d551f14f94a27b33d9488e06dfeec39b11a58800c209"
+"ma_demo/rules.py" = "2345694318a305b9790fd4b89d8092046891783e39571bba378716a3c65c6ed7"
+"ma_demo/sr.py" = "3abb83acdd030d31916ea7cfcd5be7050daa116e2a3e6a6f871f23530d8ff2d9"
+"ma_demo/liquidity.py" = "6e038e015c51295583d7a2ce772f35b40ed0f08f4d0a667782e80c583bb99362"
+"ma_demo/bounce.py" = "85b3a5287c254e0b0cc2953efa8ce671ffa57f8b2614b62c5233aa9b5ef6af6a"
+"ma_demo/tick.py" = "eedf611837494965fca97b51058c9ceb2194e2c9bac38d8aef03798506d26f24"
+"ma_demo/reliability.py" = "fe0317b7622b67f6f10e2c688cde9b438222a07797a6dcd407ee5bc1631379b5"
+"ma_demo/alerts.py" = "e3394037e269ce96defcc0bf489271d3470655a9836e37ca3858df3373a0f2da"
+"ma_demo/health.py" = "9a0df6fd2588825421814b84a999e6a4cbc873ceadd462d43b94938d9a24dc79"
+"ma_demo/experiments.py" = "037a82d31b20d31bdb36909794fd4d7ebd5f06322eaca8221db2dd4234d35645"
+"ma_demo/model.json" = "883c205e11f57ab2baae72d7fe092c7191e59d24ff5305eadcadb6f63576e053"
+"research/ma_learn_m1/learn.py" = "bfcc48b1b0681730f5b9541fc4ab08793cae87fa0c82977dc3b3dbb1a7e4a1f4"

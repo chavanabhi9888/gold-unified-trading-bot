@@ -1,0 +1,7 @@
+exit rules on the same 9 entries (profit per trade, $):
+  A now: exit at target, start 3.5 / trail 2.5                 +7.0   +7.0   +1.5   -9.6   +6.0   +1.4   -4.0   +1.2   +2.4 | total  +12.9 | wins 7
+  B move SL + TP: at target secure target-1, then 3 behind     +7.8   +6.9   +1.5   -9.6   +6.5   +1.4   -4.0   +1.2   +2.4 | total  +14.0 | wins 7
+  C same, wider before target (start 4 / trail 4)              +7.3   +6.4   +1.0   -9.6   +6.0   +1.0   -4.0   +2.3   +1.0 | total  +11.3 | wins 7
+  D exit at target, wider trail (start 4 / trail 4)            +7.0   +7.0   +1.0   -9.6   +6.0   +1.0   -4.0   +2.3   +1.0 | total  +11.6 | wins 7
+  actual                                                       +7.4   +7.0   +7.1   -9.7   +6.0   +1.7   -4.0   +0.7   +1.7 | total  +18.0
+  E applied rule (broker target until near, then move both)    +5.0   +6.4   +1.5   -9.6   +6.0   +1.4   -4.0   +1.2   +2.4 | total  +10.2 | wins 7

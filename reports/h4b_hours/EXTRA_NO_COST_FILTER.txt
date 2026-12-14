@@ -1,0 +1,8 @@
+--- no cost filter, recorded spread
+OLD    trades  1670 | win 23.5% | net     -671 $ | avg -0.402 | avg R -0.297 | PF 0.67 | years positive 1 of 8
+NEW    trades  3213 | win 22.2% | net    -1613 $ | avg -0.502 | avg R -0.321 | PF 0.63 | years positive 0 of 8
+ADDED  trades  1543 | win 20.8% | net     -942 $ | avg -0.610 | avg R -0.346 | PF 0.59 | years positive 0 of 8
+--- no cost filter, constant 0.26 spread
+OLD    trades  1670 | win 25.3% | net     -491 $ | avg -0.294 | avg R -0.226 | PF 0.75 | years positive 1 of 8
+NEW    trades  3213 | win 23.9% | net    -1302 $ | avg -0.405 | avg R -0.261 | PF 0.69 | years positive 0 of 8
+ADDED  trades  1543 | win 22.4% | net     -812 $ | avg -0.526 | avg R -0.299 | PF 0.63 | years positive 0 of 8

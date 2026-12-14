@@ -1,0 +1,220 @@
+# DEMO EXECUTION CONFIGURATION  (config_id DEMO-CFG-v8, S4N OFF ON DEMO, GOLD (XAUUSD) ONLY, FIXED 0.01 LOT, NATIVE forward_h4b / forward_h4pb, RISK CAPS OFF, NEWS FILTER RELAXED, revised at the owner's request)
+# STATUS: PROPOSED REVISION. NOT YET APPROVED. No order can be placed until the owner writes config/DEMO_APPROVAL.txt for THIS exact file.
+# Editing this file in any way changes its SHA-256 and invalidates an existing approval.
+# LIVE TRADING IS NOT A SUPPORTED MODE. The account must be the DEMO account below, on the server below.
+
+[meta]
+config_id = "DEMO-CFG-v8"
+mode = "DEMO_ONLY"
+
+[account]
+number = 100000001                       # XM "Ultra Low Standard" DEMO account (dedicated; the legacy forward bots use the separate Standard demo account 100000002)
+server = "XMGlobal-MT5 2"
+allowed_servers = ["XMGlobal-MT5 2"]     # any other server is blocked
+terminal_path = "C:/Program Files/XM Global MT5/terminal64.exe"
+required_trade_mode = "DEMO"             # the broker's own account-type flag must say DEMO at startup and before EVERY order
+
+[sizing]
+equity_basis = "fixed_lot"               # EVERY demo order is exactly 0.01 lot. The lot is never derived from balance, equity or any virtual equity, and is never increased.
+fixed_lot = 0.01
+reporting_reference_equity = 10000.0     # REPORTING ONLY (percentages in reports and Telegram). It is never used to size, allow or block a trade.
+
+[risk]
+enforce_risk_caps = false              # DEMO ONLY (owner's choice): per-trade, daily, weekly, group, total-open-risk and position-count caps are still computed and recorded on every decision but do NOT reject trades.
+                                         # Kept ALWAYS: demo-only account block, mandatory SL/TP, duplicate protection, broker validation, feed/stale/drift/spread checks, margin, manual kill switch, automatic drawdown kill.
+                                         # These caps/values below are the figures reported as 'would have rejected'; live trading is not touched by this file.
+per_trade_risk_limit_pct = 0.5           # REJECTION limit: the exact all-in risk of the 0.01-lot trade (stop distance + exit-slippage allowance + commission) as % of REAL equity.
+                                         # If a structural stop makes 0.01 lot riskier than this, the trade is rejected. The lot is NOT reduced below the minimum or forced.
+exit_slippage_allowance_spreads = 1.0    # the all-in risk adds this many spreads of adverse exit slippage on top of the stop distance
+daily_loss_limit_pct = 1.5               # REAL equity change since the first look of the IST day; at or below -1.5%: no new entries today (open trades keep their stops)
+weekly_loss_limit_pct = 3.0              # same for the IST week (Monday start)
+max_open_positions = 10                  # strategies trade at the same time without blocking each other, up to this many open demo positions
+group_open_risk_cap_pct = 1.5            # per correlation group, % of the REAL equity: sum of exact all-in risks of open trades in the group
+total_open_risk_cap_pct = 3.0            # all open demo trades together, % of REAL equity
+max_spread_to_stop_ratio = 0.15          # skip when the spread is more than 15% of the stop distance
+max_entry_drift_to_stop_ratio = 0.25     # skip when the live price has moved more than 25% of the stop distance from the signal's reference price
+max_feed_offset_to_stop_ratio = 0.10     # Standard-versus-Ultra-Low: skip when the same bar's close differs by more than 10% of the stop distance
+max_stop_distance_change_ratio = 0.20    # skip when the live stop distance differs by more than 20% from the signal's own (levels materially shifted)
+kill_switch_file = "C:/GOLD_UNIFIED/config/KILL_DEMO"   # creating this file flattens every demo position and blocks new orders
+kill_on_drawdown_pct = 10.0              # REAL equity 10% below the starting balance trips the kill switch automatically
+
+[news]
+require_class = "NOT_BLACKOUT"           # DEMO ONLY (owner's choice): signals whose news class is VALID, NEWS_PARTIAL or NEWS_UNVERIFIED trade; a signal inside a scheduled-news blackout (BLOCKED_NEWS) is still rejected.
+                                         # The class is stored on every decision. "VALID" = strict, "ANY" = even blackout signals trade.
+
+[protection]
+require_sl = true                        # every order carries a stop loss; verified on the position after the fill
+require_tp = true                        # every order carries a take profit; verified on the position after the fill
+protective_tp_r = 10.0                   # strategies whose frozen rule has NO profit target (S4, S4N) get a far safety-net TP at 10 x the stop distance.
+                                         # It is NOT a strategy exit: if it is ever hit the trade is recorded as exit_type "protective_tp" and reported separately.
+# if SL/TP are missing after the fill: one modification attempt, and if still unverified the position is closed immediately
+
+[execution]
+deviation_points = 30                    # maximum slippage accepted by the broker on the order
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# STRATEGY LIST FOR DEMO EXECUTION. Demo execution does NOT change any strategy's tier: all stay Tier C in the registry. Nothing is promoted to Tier B.
+# Strategies trade independently and at the same time: one strategy's open trade never blocks another strategy.
+# ---------------------------------------------------------------------------------------------------------------------------------
+[strategies.P6]
+# Owner, 8 Dec 2026: no BUY less than 4.00 under, and no SELL less than 4.00 above, a level typed on the dashboard (My levels; valid 24 h; the file data/manual_levels.json is not part of this approval). Not tested.
+owner_levels_block = true
+# NO MINIMUM ATR STOP (owner, 3 Dec 2026, demo only): the frozen minimum-stop rule is removed; everything else is unchanged. NOT the tested strategy. Back: variant = "standard".
+# The 1.5 x minimum reward is BACK (owner, 4 Dec 2026, after a trade that risked more than it could win).
+variant = "no_min_atr_stop"
+# Owner, 4 Dec 2026: no SELL with a recent support (BUY: resistance) between the entry and the target. NOT the tested strategy.
+# Weak-volume support bounce (BUY) tried and switched OFF the same day (reports/p6_minrr/REPORT.md): the bounce needs STRONG volume again, as in the frozen rules.
+level_in_way_block = true
+weak_volume_bounce = false
+enabled = true
+allow_concurrent = true                  # DEMO ONLY (owner's choice 2026-11-26): an open trade of this strategy never blocks its next signal; set to false again before live trading
+timeframe = "M15"                        # frozen code, explicit window from 2025-01-01; analysis takes about 2.5 minutes of CPU per M15 close
+magic = 27110102
+has_native_tp = true                     # fixed SL and TP from the frozen rules
+# STEP TRAILING (owner, 4 Dec 2026): at the first step the stop goes to the entry, then one step behind at every +1R; it may sit just beyond a passed support / resistance.
+# The target moves to the next level (or +1R) only once the stop is at least at the entry. NOT the tested strategy. Back: trailing = "none".
+trailing = "step_sr"
+trail_value = 1.0
+max_signal_age_min = 10
+note = "Tier C. In-sample positive; negative on the untouched 2014-2018 sample. Demo execution is for observing broker behaviour."
+[strategies.P6.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.P9b]
+# Owner, 8 Dec 2026: no BUY less than 4.00 under, and no SELL less than 4.00 above, a level typed on the dashboard (My levels; valid 24 h; the file data/manual_levels.json is not part of this approval). Not tested.
+owner_levels_block = true
+# NO MINIMUM ATR STOP (owner, 3 Dec 2026, demo only): the frozen minimum-stop rule is removed; everything else is unchanged. NOT the tested strategy. Back: variant = "standard".
+variant = "no_min_atr_stop"
+enabled = true
+allow_concurrent = true                  # DEMO ONLY (owner's choice 2026-11-26): an open trade of this strategy never blocks its next signal; set to false again before live trading
+timeframe = "M15"
+magic = 27110103
+has_native_tp = true
+# STEP TRAILING (owner, 4 Dec 2026): at the first step the stop goes to the entry, then one step behind at every +1R; it may sit just beyond a passed support / resistance.
+# The target moves to the next level (or +1R) only once the stop is at least at the entry. NOT the tested strategy. Back: trailing = "none".
+trailing = "step_sr"
+trail_value = 1.0
+max_signal_age_min = 10
+note = "Tier C. P6 with tighter filters; zero on the untouched 2014-2018 sample."
+[strategies.P9b.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.S4]
+# SIMPLE S4 (owner, 3 Dec 2026, demo only): every H4 close beyond the 80-candle range with the EMA50 slope (the "first close only" rule is removed).
+# Trailing: after +1R (closed H4 candles) the stop follows 1R behind; the target starts at 3R and stays 2R ahead. NOT the tested/frozen strategy (reports/s4_simple/REPORT.md). Back: variant = "standard" and the old values.
+variant = "simple_breakout"
+tp_rr = 3.0
+enabled = true
+allow_concurrent = true                  # DEMO ONLY (owner's choice 2026-11-26): an open trade of this strategy never blocks its next signal; set to false again before live trading
+timeframe = "H4"
+magic = 27110104
+has_native_tp = true
+trailing = "h4_after_r"
+trail_value = 1.0
+max_hold_hours = 960                     # frozen maximum holding time: 40 days, then the position is closed (exit_type "time_stop")
+max_signal_age_min = 20
+note = "Tier C. Frozen levels at 0.01 lot (H4 gold stop about $116 = $116 risk, accepted by the owner for demo testing)."
+[strategies.S4.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.S4N]
+enabled = false                          # v8: off on demo. With NOT_BLACKOUT, S4 is blocked in the same news windows, so S4N only duplicated S4 (double risk). Shadow tracking continues.
+allow_concurrent = true                  # DEMO ONLY (owner's choice 2026-11-26): an open trade of this strategy never blocks its next signal; set to false again before live trading
+timeframe = "H4"
+magic = 27110105
+has_native_tp = false
+trailing = "peak_trail_r"
+trail_value = 1.2
+max_hold_hours = 960
+max_signal_age_min = 20
+note = "Tier C. S4 with the frozen news guard. Frozen levels at 0.01 lot."
+[strategies.S4N.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.forward_h4b]
+enabled = false                         # replaced by the native port below (vendored frozen code); kept for reporting only, no longer copies the old bot's orders
+timeframe = "M5"
+magic = 27110106
+has_native_tp = true                     # the frozen bot places a 1:3 target
+trailing = "none"
+max_signal_age_min = 10
+allow_concurrent = true                  # the frozen bot has no cap on concurrent trades, so neither does the follower
+max_hold_hours = 8                       # frozen max hold = 96 five-minute candles (the follower also mirrors the bot's own time-stop and pre-rollover exits)
+source = "forward_h4b_ledger"            # the frozen bot keeps running on ITS OWN Standard demo account; this account copies each of its orders from its ledger (read-only) with its own sizing and checks
+note = "Tier C. Dev +0.045R / lockbox +0.058R, not significant. Followed from the frozen bot's own ledger; nothing of the bot is modified."
+[strategies.forward_h4b.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.forward_h4pb]
+enabled = false                         # replaced by the native port below (vendored frozen code); kept for reporting only, no longer copies the old bot's orders
+timeframe = "H4"
+magic = 27110107
+has_native_tp = true                     # the frozen bot places a 3x-stop target
+trailing = "none"                        # the frozen rule has no trailing stop: fixed SL and TP, plus a time stop at the 30th H4 bar after entry
+max_hold_hours = 120                     # 30 H4 bars (backstop; the follower also mirrors the bot's own time-stop exit)
+max_signal_age_min = 20
+allow_concurrent = true                  # frozen Amendment 1 (2026-11-24): several positions may be open together
+source = "forward_h4pb_ledger"           # the frozen bot (research_v2) keeps running on ITS OWN Standard demo account; this account copies each of its orders from its ledger (read-only)
+note = "Tier C. PIPELINE TEST hypothesis: H4 EMA20/50 pullback with the D1 trend, RR 3; in-sample +0.061R (n=400), not significant. Followed from the frozen bot's ledger; nothing of the bot is modified."
+[strategies.forward_h4pb.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.forward_h4b_native]
+# TRAILING BREAKOUT (owner, 3 Dec 2026, demo learning): every first M5 close outside a session range; stop 2 x ATR; after +1R the stop follows 1R behind; the target stays 2R ahead.
+# NOT proven: lost in every year 2015-2022 (reports/h4b_hours/TRAILING_BREAKOUT.md). To go back: variant = "standard" and the previous values (work/h4b_trail_backup/config/demo_execution.toml).
+variant = "trailing_breakout"
+sl_from_fill = true
+trail_value = 0.35                       # owner 7 Dec 2026: keep 65%+ of the best profit (was 1.0: two trades kept only 16-17%). Not backtested.
+# LONGER HOURS (owner, 3 Dec 2026): London breakouts until 13:30 UTC, New York until the session ends. "standard" = the frozen 3 hours. NOT the tested strategy: the added hours lost in
+# the 2015-2022 comparison (reports/h4b_hours/REPORT.md). Shadow records keep the standard hours.
+session_hours = "long"
+enabled = true
+timeframe = "M5"
+magic = 27110108
+has_native_tp = true                     # 1:3 target from the fill
+# Owner, 11 Dec 2026: skip a breakout when one of the owner's dashboard levels (data/manual_levels.json, not part of this approval) lies within 1.5 x the stop
+# ahead of the entry (BUY: resistance above, SELL: support below), unless the breakout candle's body is at least 1.5 x ATR. NOT BETTER in the backtest
+# (reports/h4b_room_retest/STRONG_CANDLE.md): demo learning only. Back: delete these two settings.
+owner_levels_near_r = 1.5
+strong_candle_atr = 1.5
+trailing = "breakout_trail"
+max_signal_age_min = 10
+allow_concurrent = true                  # frozen forward_h4b: no cap on concurrent trades
+source = "native_h4b"                    # signals from the VENDORED frozen code (legacy/h4b, byte-identical, hash-checked), no dependence on the old bot or its ledger
+tp_rr = 3.0
+cost_ratio_max = 0.0
+cost_extra = 0.0
+max_entry_drift = 0.5                    # frozen: reject if the price moved more than 0.5 x the stop distance from the signal close
+no_entry_after_server_minute = 1410      # frozen: no new entries after 23:30 server time (last 30 minutes before the daily rollover)
+flatten_server_minute = 1435             # frozen: flat at 23:55 server time (ROLLOVER)
+time_stop_bars = 0
+time_stop_min_mfe_r = 1.0
+max_hold_bars = 96                       # frozen: MAXHOLD after 96 closed M5 candles
+bar_minutes = 5
+max_hold_hours = 8                       # backstop for the same 96 candles
+note = "Demo learning. Trailing session breakout; not proven."
+[strategies.forward_h4b_native.symbol_map]
+GOLD = "GOLD.i#"
+
+[strategies.forward_h4pb_native]
+# SIMPLE (owner, 4 Dec 2026, demo only): the "H4 close beyond the 50 EMA" and "previous candle" checks are removed; everything else is unchanged. NOT the frozen strategy
+# (reports/h4pb_filters/REPORT.md). Back: variant = "standard".
+variant = "no_small_checks"
+enabled = true
+timeframe = "H4"
+magic = 27110109
+has_native_tp = true
+# STEP TRAILING (owner, 4 Dec 2026): at the first step the stop goes to the entry, then one step behind at every 30% of the way to the 3R target (0.9R); it may sit just beyond a passed support / resistance.
+# The target moves to the next level (or +1R) only once the stop is at least at the entry. NOT the tested strategy. Back: trailing = "none".
+trailing = "step_sr"
+trail_value = 0.9
+max_signal_age_min = 20
+allow_concurrent = true                  # frozen Amendment 1 (2026-11-24): several positions may be open together
+source = "native_h4pb"                   # signals from the VENDORED frozen code (legacy/h4pb, byte-identical, hash-checked)
+tp_rr = 3.0                              # target = 3 x the stop distance from the fill
+sl_from_fill = true                      # the frozen order takes the stop DISTANCE from the signal and applies it to the fill
+max_hold_hours = 120                     # frozen time stop: the end of the 30th H4 bar after entry
+note = "Tier C. NATIVE port of the frozen forward_h4pb (H4 EMA20/50 pullback, D1 trend, RR 3). In-sample +0.061R (n=400), not significant; pipeline-test hypothesis; entries showed no edge over random entries in the MFE/MAE analysis."
+[strategies.forward_h4pb_native.symbol_map]
+GOLD = "GOLD.i#"
+

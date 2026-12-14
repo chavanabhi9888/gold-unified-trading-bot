@@ -1,0 +1,43 @@
+# secrets and owner-only files: never commit
+.env
+.env.*
+!.env.example
+config/*APPROVAL*.txt
+config/KILL_*
+
+# local data, ledgers, locks, logs
+data/*
+!data/calendar/
+work/
+*.db
+*.db-*
+*.log
+*.parquet
+*.lock
+*.mutex
+
+# caches
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# generated reports: account records, live status, pictures, bulky trade lists (the written .md reports are kept)
+reports/status/
+reports/trade_charts/
+reports/demo/
+reports/dashboard.html
+reports/demo_dashboard.html
+reports/**/*.csv
+reports/**/*.csv.gz
+reports/**/*.jsonl
+
+# editor and copies
+.vscode/
+.claude/
+*copy*.*
+*Copy*.*
+*.bak
+
+# personal files, not part of the project
+resume.tex
